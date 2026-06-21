@@ -32,6 +32,8 @@ export default function NewRingi() {
   const [users, setUsers] = useState<UserOption[]>([]);
   const [title, setTitle] = useState("");
   const [purpose, setPurpose] = useState("");
+  const [supplier, setSupplier] = useState("");
+  const [supplierUrl, setSupplierUrl] = useState("");
   const [items, setItems] = useState<FormItem[]>([
     { name: "", quantity: 1, unitPrice: 0, billingAmount: 0 },
   ]);
@@ -77,7 +79,7 @@ export default function NewRingi() {
     const res = await fetch("/api/ringi", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ title, purpose, items, approverIds }),
+      body: JSON.stringify({ title, purpose, supplier, supplierUrl, items, approverIds }),
     });
 
     if (res.ok) {
@@ -180,6 +182,28 @@ export default function NewRingi() {
                 placeholder="申請の目的・理由を記入してください"
                 className="w-full px-4 py-2.5 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary resize-none"
               />
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-semibold text-text-sub mb-1.5">購入先</label>
+                <input
+                  type="text"
+                  value={supplier}
+                  onChange={(e) => setSupplier(e.target.value)}
+                  placeholder="購入先の会社名・店舗名"
+                  className="w-full px-4 py-2.5 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-text-sub mb-1.5">URL</label>
+                <input
+                  type="url"
+                  value={supplierUrl}
+                  onChange={(e) => setSupplierUrl(e.target.value)}
+                  placeholder="https://"
+                  className="w-full px-4 py-2.5 border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                />
+              </div>
             </div>
             <div>
               <label className="block text-xs font-semibold text-text-sub mb-1.5">承認者</label>

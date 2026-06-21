@@ -11,6 +11,8 @@ interface RingiDetail {
   no: string;
   title: string;
   purpose: string;
+  supplier: string;
+  supplierUrl: string;
   status: RingiStatus;
   totalAmount: number;
   purchaseAmount: number;
@@ -99,6 +101,20 @@ export default function RingiDetailPage({ params }: { params: Promise<{ id: stri
                 <p className="text-sm font-medium text-text">{value}</p>
               </div>
             ))}
+            {ringi.supplier && (
+              <div>
+                <p className="text-xs text-text-sub mb-1">購入先</p>
+                <p className="text-sm font-medium text-text">{ringi.supplier}</p>
+              </div>
+            )}
+            {ringi.supplierUrl && (
+              <div>
+                <p className="text-xs text-text-sub mb-1">URL</p>
+                <a href={ringi.supplierUrl} target="_blank" rel="noopener noreferrer" className="text-sm font-medium text-primary hover:underline break-all">
+                  {ringi.supplierUrl}
+                </a>
+              </div>
+            )}
           </div>
         </div>
 

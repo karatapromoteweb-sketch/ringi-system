@@ -39,7 +39,7 @@ export async function POST(req: NextRequest) {
   }
 
   const body = await req.json();
-  const { title, purpose, items, approverIds } = body;
+  const { title, purpose, supplier, supplierUrl, items, approverIds } = body;
 
   const lastRingi = await prisma.ringi.findFirst({ orderBy: { no: "desc" } });
   const nextNo = String(Number(lastRingi?.no || "0") + 1).padStart(4, "0");
@@ -57,6 +57,8 @@ export async function POST(req: NextRequest) {
       no: nextNo,
       title,
       purpose: purpose || "",
+      supplier: supplier || "",
+      supplierUrl: supplierUrl || "",
       status: "pending",
       totalAmount: totalBilling,
       purchaseAmount: totalPurchase,

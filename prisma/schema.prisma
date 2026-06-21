@@ -26,6 +26,8 @@ model Ringi {
   no             String   @unique
   title          String
   purpose        String   @default("")
+  supplier       String   @default("")
+  supplierUrl    String   @default("")
   status         String   @default("draft") // draft | pending | approved | rejected
   totalAmount    Int      @default(0)
   purchaseAmount Int      @default(0)
