@@ -44,3 +44,6 @@ next-env.d.ts
 
 # dev database copy
 /dev.db
+
+# uploaded files
+/public/uploads/

@@ -19,9 +19,10 @@ export async function POST(req: NextRequest) {
   const res = NextResponse.json({
     user: { id: user.id, name: user.name, email: user.email, department: user.department, role: user.role },
   });
+  const isProduction = process.env.NODE_ENV === "production";
   res.cookies.set("auth-token", token, {
     httpOnly: true,
-    secure: false,
+    secure: isProduction,
     sameSite: "lax",
     maxAge: 60 * 60 * 24 * 7,
     path: "/",

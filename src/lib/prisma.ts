@@ -2,7 +2,7 @@ import { PrismaClient } from "@/generated/prisma/client";
 import { PrismaLibSql } from "@prisma/adapter-libsql";
 import path from "path";
 
-const dbPath = path.resolve(process.cwd(), "prisma/dev.db");
+const dbPath = path.resolve(/*turbopackIgnore: true*/ process.cwd(), process.env.DATABASE_PATH || "prisma/dev.db");
 
 function createPrismaClient() {
   const adapter = new PrismaLibSql({ url: `file:${dbPath}` });
