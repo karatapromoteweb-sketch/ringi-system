@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
+import { sendChatworkMessage } from "@/lib/chatwork";
 
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const user = await getCurrentUser();
@@ -35,7 +36,20 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       where: { ringiId: id, status: "pending" },
     });
     if (pendingCount === 0) {
-      await prisma.ringi.update({ where: { id }, data: { status: "approved" } });
+      const approvedRingi = await prisma.ringi.update({
+        where: { id },
+        data: { status: "approved" },
+        select: { title: true, no: true },
+      });
+
+      const settings = await prisma.setting.findMany();
+      const settingsMap = Object.fromEntries(settings.map((s) => [s.key, s.value]));
+      const roomId = settingsMap.chatwork_room_id;
+      const apiToken = settingsMap.chatwork_api_token;
+      if (roomId && apiToken) {
+        const message = `${approvedRingi.title}(${approvedRingi.no})の稟議書が承認されました。\nご確認ください。`;
+        await sendChatworkMessage(roomId, apiToken, message);
+      }
     }
   }
 
