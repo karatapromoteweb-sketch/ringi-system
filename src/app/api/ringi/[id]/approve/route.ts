@@ -30,7 +30,20 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   });
 
   if (action === "rejected") {
-    await prisma.ringi.update({ where: { id }, data: { status: "rejected" } });
+    const rejectedRingi = await prisma.ringi.update({
+      where: { id },
+      data: { status: "rejected" },
+      select: { title: true, no: true },
+    });
+
+    const settingsRej = await prisma.setting.findMany();
+    const settingsMapRej = Object.fromEntries(settingsRej.map((s) => [s.key, s.value]));
+    const roomIdRej = settingsMapRej.chatwork_room_id;
+    const apiTokenRej = settingsMapRej.chatwork_api_token;
+    if (roomIdRej && apiTokenRej) {
+      const message = `${rejectedRingi.title}(${rejectedRingi.no})の稟議書が却下されました。\n却下理由：${comment || "（なし）"}`;
+      await sendChatworkMessage(roomIdRej, apiTokenRej, message);
+    }
   } else {
     const pendingCount = await prisma.approval.count({
       where: { ringiId: id, status: "pending" },
