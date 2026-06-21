@@ -69,7 +69,7 @@ export default function RingiDetailPage({ params }: { params: Promise<{ id: stri
   const canApprove = ringi.status === "pending" &&
     ringi.approvals.some((a) => a.approver.id === user?.id && a.status === "pending");
 
-  const canResubmit = ringi.status === "rejected" && ringi.applicant.id === user?.id;
+  const canResubmit = ringi.status === "rejected" && (ringi.applicant.id === user?.id || user?.role === "admin");
 
   const handleResubmit = async () => {
     if (!confirm("この稟議書を再申請しますか？承認フローがリセットされます。")) return;

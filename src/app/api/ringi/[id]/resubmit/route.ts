@@ -24,8 +24,8 @@ export async function POST(_req: NextRequest, { params }: { params: Promise<{ id
     return NextResponse.json({ error: "却下された稟議書のみ再申請できます" }, { status: 400 });
   }
 
-  if (ringi.applicantId !== user.id) {
-    return NextResponse.json({ error: "起案者のみ再申請できます" }, { status: 403 });
+  if (ringi.applicantId !== user.id && user.role !== "admin") {
+    return NextResponse.json({ error: "起案者または管理者のみ再申請できます" }, { status: 403 });
   }
 
   await prisma.ringi.update({
