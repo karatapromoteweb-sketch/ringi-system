@@ -1,0 +1,86 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id         String   @id @default(cuid())
+  name       String
+  email      String   @unique
+  password   String
+  department String
+  role       String   @default("user") // user | admin | approver
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  ringis    Ringi[]
+  approvals Approval[]
+}
+
+model Ringi {
+  id             String   @id @default(cuid())
+  no             String   @unique
+  title          String
+  purpose        String   @default("")
+  status         String   @default("draft") // draft | pending | approved | rejected
+  totalAmount    Int      @default(0)
+  purchaseAmount Int      @default(0)
+  billingAmount  Int      @default(0)
+  grossMargin    Float    @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  applicantId String
+  applicant   User   @relation(fields: [applicantId], references: [id])
+
+  items       RingiItem[]
+  attachments Attachment[]
+  approvals   Approval[]
+}
+
+model RingiItem {
+  id            String @id @default(cuid())
+  name          String
+  quantity      Int    @default(1)
+  unitPrice     Int    @default(0)
+  billingAmount Int    @default(0)
+  grossMargin   Float  @default(0)
+
+  ringiId String
+  ringi   Ringi  @relation(fields: [ringiId], references: [id], onDelete: Cascade)
+}
+
+model Attachment {
+  id        String   @id @default(cuid())
+  filename  String
+  filepath  String
+  filesize  Int      @default(0)
+  createdAt DateTime @default(now())
+
+  ringiId String
+  ringi   Ringi  @relation(fields: [ringiId], references: [id], onDelete: Cascade)
+}
+
+model Approval {
+  id        String   @id @default(cuid())
+  status    String   @default("pending") // pending | approved | rejected
+  comment   String   @default("")
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  ringiId    String
+  ringi      Ringi @relation(fields: [ringiId], references: [id], onDelete: Cascade)
+  approverId String
+  approver   User  @relation(fields: [approverId], references: [id])
+}
+
+model Setting {
+  id    String @id @default(cuid())
+  key   String @unique
+  value String
+}
