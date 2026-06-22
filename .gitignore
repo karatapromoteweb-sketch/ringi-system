@@ -42,8 +42,9 @@ next-env.d.ts
 
 /src/generated/prisma
 
-# dev database copy
-/dev.db
+# database files
+*.db
+*.db-journal
 
 # uploaded files
 /public/uploads/
